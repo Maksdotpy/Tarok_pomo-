@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tarok Stevec Kart</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0b0b0b;
+      color: white;
+      margin: 0;
+      padding: 12px 14px 24px;
+    }
+
+    h1 {
+      text-align: center;
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 145px 1fr 145px;
+      gap: 12px;
+      align-items: start;
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .main {
+      min-width: 0;
+    }
+
+    .player-panel {
+      border: 2px solid #ff4538;
+      border-radius: 8px;
+      padding: 10px 8px;
+      min-height: 104px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #0d0d0d;
+    }
+
+    .player-title {
+      text-align: center;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0;
+      opacity: 0.95;
+    }
+
+    .player-cards {
+      display: grid;
+      grid-template-columns: repeat(5, 21px);
+      gap: 5px;
+      align-items: start;
+      justify-content: center;
+      justify-items: center;
+    }
+
+    .mini {
+      width: 21px;
+      aspect-ratio: 2 / 3;
+      height: auto;
+      object-fit: fill;
+      background: #fff;
+      border-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      user-select: none;
+    }
+
+    .mini.played {
+      opacity: 0.35;
+      transform: scale(0.98);
+      filter: grayscale(30%);
+    }
+
+    .section {
+      background: #151517;
+      border-radius: 8px;
+      padding: 10px 10px 12px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+      margin-bottom: 10px;
+    }
+
+    .section > h2 {
+      margin: 0 0 8px 0;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0.95;
+    }
+
+    .row-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .suit-column {
+      background: #151517;
+      border-radius: 8px;
+      padding: 10px 10px 12px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+    }
+
+    .suit-title {
+      margin: 0 0 8px 0;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0.9;
+      text-align: center;
+    }
+
+    .cards-row {
+      display: grid;
+      gap: 4px;
+      justify-content: center;
+      align-items: start;
+    }
+
+    #taroki.cards-row {
+      grid-template-columns: repeat(8, 92px);
+    }
+
+    #pik.cards-row,
+    #kriz.cards-row,
+    #karo.cards-row,
+    #srca.cards-row {
+      grid-template-columns: repeat(4, 92px);
+    }
+
+    .card {
+      width: 92px;
+      height: 145px;
+      display: block;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      border-radius: 4px;
+      background: #f5f5f5;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      user-select: none;
+      object-fit: fill;
+    }
+
+    .card.played {
+      opacity: 0.35;
+      filter: grayscale(30%);
+      transform: scale(0.98);
+    }
+
+    .actions {
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    button {
+      background-color: #4a5160;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 11px;
+      transition: background-color 0.2s;
+    }
+
+    button:hover {
+      background-color: #666;
+    }
+
+    @media (max-width: 1100px) {
+      .layout {
+        grid-template-columns: 1fr;
+        max-width: 620px;
+      }
+
+      .sidebar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      #taroki.cards-row {
+        grid-template-columns: repeat(6, 92px);
+      }
+    }
+
+    @media (max-width: 700px) {
+      .sidebar {
+        grid-template-columns: 1fr;
+      }
+
+      .row-pair {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1><span style="font-size:12px; margin-right:6px;">&#x1F0CF;</span>Tarok Stevec Kart</h1>
+
+  <div class="layout">
+    <div class="sidebar">
+      <div class="player-panel" id="panel-p1">
+        <div class="player-title">Igralec_1</div>
+        <div class="player-cards" id="p1"></div>
+      </div>
+      <div class="player-panel" id="panel-p3">
+        <div class="player-title">Igralec_3</div>
+        <div class="player-cards" id="p3"></div>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="section">
+        <h2>Taroki</h2>
+        <div class="cards-row" id="taroki"></div>
+      </div>
+
+      <div class="row-pair">
+        <div class="suit-column">
+          <h3 class="suit-title">Pik</h3>
+          <div class="cards-row" id="pik"></div>
+        </div>
+        <div class="suit-column">
+          <h3 class="suit-title">Kriz</h3>
+          <div class="cards-row" id="kriz"></div>
+        </div>
+      </div>
+
+      <div class="row-pair">
+        <div class="suit-column">
+          <h3 class="suit-title">Karo</h3>
+          <div class="cards-row" id="karo"></div>
+        </div>
+        <div class="suit-column">
+          <h3 class="suit-title">Srca</h3>
+          <div class="cards-row" id="srca"></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button onclick="resetAll()">Ponastavi vse</button>
+      </div>
+    </div>
+
+    <div class="sidebar">
+      <div class="player-panel" id="panel-p2">
+        <div class="player-title">Igralec_2</div>
+        <div class="player-cards" id="p2"></div>
+      </div>
+      <div class="player-panel" id="panel-p4">
+        <div class="player-title">Igralec_4</div>
+        <div class="player-cards" id="p4"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const IMAGE_BASE = 'cards/';
+    const SPADE = '\u2660';
+    const CLUB = '\u2663';
+    const DIAMOND = '\u2666';
+    const HEART = '\u2665';
+
+    const taroki = Array.from({ length: 22 }, (_, i) => `${i + 1}.webp`);
+    const suitRanks = ['8', '7', '6', '5', '4', '3', '2', '1'];
+    const pik = suitRanks.map(rank => `${SPADE}${rank}.webp`);
+    const kriz = suitRanks.map(rank => `${CLUB}${rank}.webp`);
+    const karo = suitRanks.map(rank => `${DIAMOND}${rank}.webp`);
+    const srca = suitRanks.map(rank => `${HEART}${rank}.webp`);
+
+    const player1 = [`${CLUB}8.webp`, `${HEART}8.webp`, `${SPADE}8.webp`, `${DIAMOND}8.webp`, '22.webp'];
+    const player2 = [`${CLUB}8.webp`, `${HEART}8.webp`, `${SPADE}8.webp`, `${DIAMOND}8.webp`, '22.webp'];
+    const player3 = [`${CLUB}8.webp`, `${HEART}8.webp`, `${SPADE}8.webp`, `${DIAMOND}8.webp`, '22.webp'];
+    const player4 = [`${CLUB}8.webp`, `${HEART}8.webp`, `${SPADE}8.webp`, `${DIAMOND}8.webp`, '22.webp'];
+
+    function mount(list, containerId, cls = 'card') {
+      const container = document.getElementById(containerId);
+      list.forEach(name => {
+        const img = document.createElement('img');
+        img.crossOrigin = 'anonymous';
+        img.src = `${IMAGE_BASE}${name}`;
+        img.alt = name;
+        img.dataset.cardName = name.toLowerCase();
+        img.className = cls;
+        img.addEventListener('error', () => console.warn('Slika se ni nalozila:', img.src));
+        img.addEventListener('click', () => img.classList.toggle('played'));
+        container.appendChild(img);
+      });
+    }
+
+    function mountPlayer(images, containerId) {
+      const container = document.getElementById(containerId);
+      images.forEach(name => {
+        const img = document.createElement('img');
+        img.className = 'mini';
+        if (name) {
+          img.crossOrigin = 'anonymous';
+          img.src = `${IMAGE_BASE}${name}`;
+          img.alt = name;
+          img.dataset.cardName = name.toLowerCase();
+          img.addEventListener('error', () => console.warn('Slika se ni nalozila:', img.src));
+        } else {
+          img.style.opacity = '0.15';
+        }
+        img.addEventListener('click', () => img.classList.toggle('played'));
+        container.appendChild(img);
+      });
+    }
+
+    function normalizeIncomingCard(rawValue) {
+      if (!rawValue) return null;
+
+      let raw = String(rawValue).trim();
+      if (!raw) return null;
+
+      if (raw.includes(' ')) {
+        const parts = raw.split(/\s+/);
+        raw = parts[parts.length - 1];
+      }
+
+      if (raw.endsWith('.webp') || raw.endsWith('.png')) {
+        return raw.toLowerCase();
+      }
+
+      if (/^\d+$/.test(raw)) {
+        return `${raw}.webp`;
+      }
+
+      if (/^[\u2660\u2663\u2666\u2665][1-8]$/.test(raw)) {
+        return `${raw}.webp`.toLowerCase();
+      }
+
+      return raw.toLowerCase();
+    }
+
+    function findCardElement(rawValue) {
+      const normalized = normalizeIncomingCard(rawValue);
+      if (!normalized) return null;
+
+      const all = [...document.querySelectorAll('img.card'), ...document.querySelectorAll('img.mini')];
+      return all.find(img => (img.dataset.cardName || '') === normalized) || null;
+    }
+
+    function applyPlayedCard(rawValue) {
+      const el = findCardElement(rawValue);
+      if (el && !el.classList.contains('played')) {
+        el.classList.add('played');
+      }
+    }
+
+    function applyBridgeState(state) {
+      if (!state || !state.played) return;
+
+      resetAll();
+      Object.values(state.played).forEach(cards => {
+        (cards || []).forEach(card => applyPlayedCard(card));
+      });
+    }
+
+    function resetAll() {
+      document.querySelectorAll('.card, .mini').forEach(el => el.classList.remove('played'));
+      if (window.autoPlayed) window.autoPlayed.clear();
+      window.lastBestKey = null;
+      window.lastBestAt = 0;
+      window.matchLockUntil = 0;
+    }
+
+    mount(taroki, 'taroki');
+    mount(pik, 'pik');
+    mount(kriz, 'kriz');
+    mount(karo, 'karo');
+    mount(srca, 'srca');
+    mountPlayer(player1, 'p1');
+    mountPlayer(player2, 'p2');
+    mountPlayer(player3, 'p3');
+    mountPlayer(player4, 'p4');
+
+    window.addEventListener('valat-bridge-reset', () => resetAll());
+    window.addEventListener('valat-bridge-card', event => applyPlayedCard(event.detail?.card));
+    window.addEventListener('valat-bridge-state', event => applyBridgeState(event.detail));
+  </script>
+
+  <script>
+    const THRESH_MAIN = 180;
+    const THRESH_MINI = 195;
+    const AUTO_LOCK_MS = 900;
+
+    window.matchLockUntil = 0;
+    window.autoPlayed = new Set();
+    window.lastBestKey = null;
+    window.lastBestAt = 0;
+
+    const mainImgs = Array.from(document.querySelectorAll('img.card'));
+    const miniImgs = Array.from(document.querySelectorAll('img.mini'));
+    const hashIndexMain = new Map();
+    const hashIndexMini = new Map();
+
+    async function imgToHash(img) {
+      const size = 48;
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+
+      const iw = img.naturalWidth || img.width;
+      const ih = img.naturalHeight || img.height;
+      const m = 0.02;
+      const sx = Math.floor(iw * m);
+      const sy = Math.floor(ih * m);
+      const sw = Math.floor(iw * (1 - 2 * m));
+      const sh = Math.floor(ih * (1 - 2 * m));
+
+      canvas.width = size;
+      canvas.height = size;
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, size, size);
+      const data = ctx.getImageData(0, 0, size, size).data;
+
+      const grays = [];
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i];
+        const g = data[i + 1];
+        const b = data[i + 2];
+        grays.push(0.299 * r + 0.587 * g + 0.114 * b);
+      }
+
+      const avg = grays.reduce((a, b) => a + b, 0) / grays.length;
+      let bits = '';
+      for (const value of grays) bits += value >= avg ? '1' : '0';
+      return bits;
+    }
+
+    function bestIn(map, hash) {
+      let bestEl = null;
+      let bestDistance = Infinity;
+
+      for (const [el, storedHash] of map.entries()) {
+        let distance = 0;
+        for (let i = 0; i < hash.length; i++) {
+          if (hash[i] !== storedHash[i]) distance++;
+        }
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          bestEl = el;
+        }
+      }
+
+      return [bestEl, bestDistance];
+    }
+
+    async function buildIndex() {
+      const all = [...mainImgs, ...miniImgs];
+      for (const el of all) {
+        if (!el.complete) {
+          await new Promise(resolve => {
+            el.onload = resolve;
+            el.onerror = resolve;
+          });
+        }
+        const hash = await imgToHash(el);
+        if (el.classList.contains('card')) {
+          hashIndexMain.set(el, hash);
+        } else {
+          hashIndexMini.set(el, hash);
+        }
+      }
+      console.log('[aHash] main:', hashIndexMain.size, 'mini:', hashIndexMini.size);
+    }
+
+    window.addEventListener('load', buildIndex);
+
+    function doAutoClick(el) {
+      const key = el.src;
+      if (!el.classList.contains('played')) el.classList.add('played');
+      window.autoPlayed.add(key);
+      window.lastBestKey = key;
+      window.lastBestAt = performance.now();
+      window.matchLockUntil = window.lastBestAt + AUTO_LOCK_MS;
+      console.log('[auto]', key);
+    }
+
+    async function matchAndClick(dataUrl) {
+      if (performance.now() < window.matchLockUntil) return;
+
+      const temp = new Image();
+      temp.crossOrigin = 'anonymous';
+      await new Promise(resolve => {
+        temp.onload = resolve;
+        temp.onerror = resolve;
+        temp.src = dataUrl;
+      });
+
+      const hash = await imgToHash(temp);
+
+      let [el, distance] = bestIn(hashIndexMain, hash);
+      if (el && distance <= THRESH_MAIN) {
+        const key = el.src;
+        if (key === window.lastBestKey && (performance.now() - window.lastBestAt) < AUTO_LOCK_MS) return;
+        if (window.autoPlayed.has(key)) return;
+        doAutoClick(el);
+        return;
+      }
+
+      [el, distance] = bestIn(hashIndexMini, hash);
+      if (el && distance <= THRESH_MINI) {
+        const key = el.src;
+        if (key === window.lastBestKey && (performance.now() - window.lastBestAt) < AUTO_LOCK_MS) return;
+        if (window.autoPlayed.has(key)) return;
+        doAutoClick(el);
+      }
+    }
+
+    const sse = new EventSource('http://127.0.0.1:5050/stream');
+    sse.onmessage = event => {
+      try {
+        const msg = JSON.parse(event.data);
+        if (msg.img) {
+          matchAndClick(msg.img);
+        } else if (msg.card) {
+          const el = findCardElement(msg.card);
+          if (el && !el.classList.contains('played')) doAutoClick(el);
+        }
+      } catch (error) {
+        console.warn('Napaka pri SSE sporocilu', error);
+      }
+    };
+  </script>
+</body>
+</html>

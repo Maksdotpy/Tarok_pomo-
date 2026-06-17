@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tarok Stevec Kart</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0b0b0b;
+      color: white;
+      margin: 0;
+      padding: 12px 14px 24px;
+    }
+    h1 {
+      text-align: center;
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    #status {
+      text-align: center;
+      font-size: 11px;
+      opacity: 0.5;
+      margin-bottom: 8px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: start;
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+    .main { min-width: 0; }
+
+    .section {
+      background: #151517;
+      border-radius: 8px;
+      padding: 10px 10px 12px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05);
+      margin-bottom: 10px;
+    }
+    .section > h2 {
+      margin: 0 0 8px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0.95;
+    }
+    .row-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .suit-column {
+      background: #151517;
+      border-radius: 8px;
+      padding: 10px 10px 12px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05);
+    }
+    .suit-title {
+      margin: 0 0 8px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0.9;
+      text-align: center;
+    }
+    .cards-row {
+      display: grid;
+      gap: 4px;
+      justify-content: center;
+      align-items: start;
+    }
+    #taroki.cards-row { grid-template-columns: repeat(8, 92px); }
+    #pik.cards-row, #kriz.cards-row, #karo.cards-row, #srca.cards-row {
+      grid-template-columns: repeat(4, 92px);
+    }
+    .card {
+      width: 92px;
+      height: 145px;
+      display: block;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      border-radius: 4px;
+      background: #f5f5f5;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+      user-select: none;
+      object-fit: fill;
+    }
+    .card.played {
+      opacity: 0.35;
+      filter: grayscale(30%);
+      transform: scale(0.98);
+    }
+    .actions {
+      text-align: center;
+      margin-top: 4px;
+    }
+    button {
+      background-color: #4a5160;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 11px;
+      transition: background-color 0.2s;
+    }
+    button:hover { background-color: #666; }
+    @media (max-width: 1100px) {
+      .layout { grid-template-columns: 1fr; max-width: 620px; }
+      #taroki.cards-row { grid-template-columns: repeat(6, 92px); }
+    }
+    @media (max-width: 700px) {
+      .row-pair { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <h1>&#x1F0CF; Tarok Stevec Kart</h1>
+  <div id="status">Čakam na igro...</div>
+
+  <div class="layout">
+
+    <div class="main">
+      <div class="section">
+        <h2>Taroki</h2>
+        <div class="cards-row" id="taroki"></div>
+      </div>
+      <div class="row-pair">
+        <div class="suit-column">
+          <h3 class="suit-title">&#9824; Pik</h3>
+          <div class="cards-row" id="pik"></div>
+        </div>
+        <div class="suit-column">
+          <h3 class="suit-title">&#9827; Križ</h3>
+          <div class="cards-row" id="kriz"></div>
+        </div>
+      </div>
+      <div class="row-pair">
+        <div class="suit-column">
+          <h3 class="suit-title">&#9830; Karo</h3>
+          <div class="cards-row" id="karo"></div>
+        </div>
+        <div class="suit-column">
+          <h3 class="suit-title">&#9829; Srca</h3>
+          <div class="cards-row" id="srca"></div>
+        </div>
+      </div>
+      <div class="actions">
+        <button onclick="resetAll()">Ponastavi vse</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const IMAGE_BASE = 'cards/';
+    const SPADE = '\u2660';
+    const CLUB  = '\u2663';
+    const DIAMOND = '\u2666';
+    const HEART = '\u2665';
+
+    const taroki = Array.from({ length: 22 }, (_, i) => `${i + 1}.webp`);
+    const ranks = ['8','7','6','5','4','3','2','1'];
+    const pik  = ranks.map(r => `${SPADE}${r}.webp`);
+    const kriz = ranks.map(r => `${CLUB}${r}.webp`);
+    const karo = ranks.map(r => `${DIAMOND}${r}.webp`);
+    const srca = ranks.map(r => `${HEART}${r}.webp`);
+
+    function mount(list, containerId, cls = 'card') {
+      const container = document.getElementById(containerId);
+      list.forEach(name => {
+        const img = document.createElement('img');
+        img.src = `${IMAGE_BASE}${name}`;
+        img.alt = name;
+        img.dataset.cardName = name.toLowerCase();
+        img.className = cls;
+        img.addEventListener('error', () => { img.style.background = '#333'; });
+        img.addEventListener('click', () => img.classList.toggle('played'));
+        container.appendChild(img);
+      });
+    }
+
+    function normalizeCard(rawValue) {
+      if (!rawValue) return null;
+      let raw = String(rawValue).trim();
+      if (!raw) return null;
+      if (raw.includes(' ')) raw = raw.split(/\s+/).pop();
+      if (raw.endsWith('.webp') || raw.endsWith('.png')) return raw.toLowerCase();
+      if (/^\d+$/.test(raw)) return `${raw}.webp`;
+      if (/^[\u2660\u2663\u2666\u2665][1-8]$/.test(raw)) return `${raw}.webp`.toLowerCase();
+      return raw.toLowerCase();
+    }
+
+    function findCard(rawValue) {
+      const norm = normalizeCard(rawValue);
+      if (!norm) return null;
+      return [...document.querySelectorAll('img.card')]
+        .find(img => (img.dataset.cardName || '') === norm) || null;
+    }
+
+    function applyCard(rawValue) {
+      const el = findCard(rawValue);
+      if (el && !el.classList.contains('played')) el.classList.add('played');
+    }
+
+    function resetAll() {
+      document.querySelectorAll('.card').forEach(el => el.classList.remove('played'));
+      document.getElementById('status').textContent = 'Ponastavljeno';
+    }
+
+    mount(taroki, 'taroki');
+    mount(pik,   'pik');
+    mount(kriz,  'kriz');
+    mount(karo,  'karo');
+    mount(srca,  'srca');
+
+    // ---- BroadcastChannel ----
+    const bc = new BroadcastChannel('valat-tracker');
+    const status = document.getElementById('status');
+
+    bc.onmessage = event => {
+      const msg = event.data;
+      if (!msg || !msg.type) return;
+
+      if (msg.type === 'reset') {
+        resetAll();
+        if (msg.players) {
+}
+        status.textContent = 'Nova igra';
+        return;
+      }
+
+      if (msg.type === 'card') {
+        applyCard(msg.card);
+        status.textContent = 'Odigrano: ' + msg.card;
+        return;
+      }
+
+      if (msg.type === 'talon') {
+        (msg.cards || []).forEach(c => applyCard(c));
+        status.textContent = 'Talon: ' + (msg.cards || []).join(', ');
+        return;
+      }
+
+      if (msg.type === 'state') {
+        resetAll();
+        Object.values(msg.played || {}).forEach(cards => (cards || []).forEach(c => applyCard(c)));
+        (msg.talon || []).forEach(c => applyCard(c));
+        status.textContent = 'Stanje obnovljeno';
+        return;
+      }
+    };
+
+    status.textContent = 'Povezan — čakam na igro...';
+  </script>
+</body>
+</html>
